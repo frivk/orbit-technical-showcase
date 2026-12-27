@@ -1,32 +1,62 @@
-# ORBIT — presentation technique
+ORBIT — IA auto-hébergée, un projet SKYPHI AI
 
-ORBIT est un projet d'intelligence artificielle auto-hébergée que je développe dans le cadre de SKYPHI AI. Cette vitrine présente au jury une partie de ma démarche expérimentale autour des modèles de langage, sans exposer le projet complet.
+Ce dépôt présente au jury une partie de ma démarche expérimentale autour des modèles de langage : adapter et exécuter un modèle en local, avec des ressources limitées (PC portable, GPU RTX 3060).
 
-> **Périmètre :** ce dépôt est documentaire. Il ne contient ni code opérationnel, ni jeux de données, ni poids de modèle et ne permet pas de reproduire l'expérience.
+Périmètre : dépôt documentaire. Il ne contient ni code opérationnel, ni jeux de données, ni poids de modèle, et ne permet pas de reproduire les expériences.
 
-## Démarche technique
+SKYPHI AI
 
-J'explore l'adaptation et l'inférence locale d'un modèle de langage avec des ressources limitées. Le premier cycle documenté vise une adaptation par QLoRA. Le script décrit Ministral 3 8B, partie texte, comme modèle visé ; le checkpoint effectivement chargé reste à confirmer. Les artefacts examines comprennent des étapes de fusion et de quantification ainsi que des fichiers GGUF.
+SKYPHI AI, que j'ai fondée, développe des logiciels d'autonomie, de perception géospatiale et d'intelligence artificielle de mission pour les systèmes sans pilote, aériens et terrestres. Deux exigences guident le projet : fonctionner avec des liaisons dégradées et garder la maîtrise des données grâce à l'auto-hébergement.
 
-## Observations d'entraînement
+Axe 	Description
+Orbit 	Plateforme d'IA conçue pour préparer des missions, vérifier des calculs d'ingénierie, écrire et contrôler des programmes de vol et analyser des images aériennes (français, anglais, arabe)
+HUD Live 	Affichage tête haute : cap, vitesse, altitude, tangage, points de passage. La télémétrie de démonstration est séparée des données réelles
+Géospatial 	Relief, pentes, visibilité, liaison radio (zone de Fresnel), coordonnées Lambert-93, UTM et MGRS, export GeoJSON
+AMEZ 	Concept de drone à voilure fixe pour la cartographie, en développement. Seule une maquette non fonctionnelle (220 mm d'envergure) existe à ce jour
 
-Les journaux examines décrivent deux cycles distincts dans une copie de travail :
+Principes de conception : l'opérateur conserve la décision, et les calculs sont vérifiés par des méthodes déterministes.
 
-- **r1 :** 142 exemples sur 177, deux époques et environ 43 minutes sur RTX 3060 Laptop GPU. Les premières et dernières pertes affichées sont 0,444 et 0,178. Le journal annonce 71 pas au depart et 72 à la fin ; cet écart reste à éclaircir.
-- **r2 :** 592 exemples sur 638, deux époques et environ 1 h 47 min ; 296 pas d'optimisation indiqués en fin de cycle.
+Démarche technique
 
-Ces valeurs décrivent l'entraînement. Une baisse de perte ne démontre pas à elle seule un gain sur des données indépendantes.
+Chaîne de travail : adaptation par QLoRA → fusion → quantification → fichiers GGUF.
 
-## Évaluation et résultats
+Le modèle visé par le script d'entraînement est Ministral 3 8B (partie texte), noté « M8 ». Le checkpoint effectivement chargé reste à confirmer.
 
-Un manifeste distinct décrit un jeu de reserve de 72 éléments : 64 en anglaise, 4 en français et 4 en arabe. Il ne constitue pas, à lui seul, un résultat de modèle.
+Entraînement
 
-Un résumé séparé rapporte, pour `skyphi-v2.9-targeted:latest`, 90 cas dans chacun des groups « modèle seul » et « avec outil ». Dans chaque groupe, les champs `strict` et `numeric` indiquent 63/90 (70 %) et la latence Moyenne indiquée est de 3,278 s.
+Cycle 	Exemples retenus 	Époques 	Durée 	Observations
+r1 	142 / 177 	2 	≈ 43 min 	Perte affichée de 0,444 à 0,178
+r2 	592 / 638 	2 	≈ 1 h 47 	296 pas d'optimisation
 
-Le detail du protocole, la signification precise des champs et le lien éventuel avec M8 restent à confirmer. Ces chiffres ne sont pas un score M8 ; leur reproductibilité doit être vérifiée avant toute comparaison.
+Une baisse de la perte décrit l'apprentissage ; elle ne démontre pas à elle seule un progrès sur des données nouvelles.
 
-## À propos
+Évaluation
 
-Je suis Adam Boutjanouite, étudiant en CPGE ATS genie mécanique, major de promotion du BTS CIEL et fondateur de SKYPHI AI. Mes centres d'intérêt techniques sont l'intelligence artificielle, l'électronique, la programmation, les systems embarqués et la mécatronique. Ce projet independent accompagne mes études et ma démarche d'apprentissage et d'expérimentation.
+• Jeu de réserve : 72 éléments (64 en anglais, 4 en français, 4 en arabe). Aucun résultat sur ce jeu n'est présenté ici.
+• Résultat préliminaire, version antérieure (skyphi-v2.9-targeted) : 63 / 90 (70 %), aussi bien avec le modèle seul qu'avec un outil ; latence moyenne d'environ 3,3 s.
 
-Site : [SKYPHI AI](https://skyphi.netlify.app/)
+Ce résultat n'est pas un score de M8. Le protocole et le sens exact des indicateurs doivent encore être documentés, et la reproductibilité vérifiée.
+
+Difficultés rencontrées
+
+• La consigne système utilisée à l'entraînement différait de celle utilisée à l'exécution.
+• Une limite de longueur trop basse (1 024 tokens) tronquait ou écartait des réponses longues.
+
+Pour le cycle suivant, les consignes ont été alignées et la limite portée à 1 792 tokens.
+
+Prochaines étapes
+
+1. Confirmer le checkpoint utilisé.
+2. Documenter le protocole d'évaluation.
+3. Comparer le modèle adapté au modèle de base sur des tâches jamais vues.
+4. Rendre les résultats reproductibles.
+
+À propos
+
+Adam Boutjanouite, étudiant en CPGE ATS génie mécanique, major de promotion du BTS CIEL et fondateur de SKYPHI AI.
+
+Centres d'intérêt : intelligence artificielle, électronique, programmation, systèmes embarqués et mécatronique.
+
+Ce projet indépendant accompagne mes études et ma démarche d'apprentissage par l'expérimentation.
+
+Site : skyphi.netlify.app
